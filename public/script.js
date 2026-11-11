@@ -3,8 +3,10 @@ const tickerField = document.getElementById('tickerField')
 const periodField = document.getElementById('periodField')
 const intervalField = document.getElementById('intervalField')
 const responseField = document.getElementById('response')
+const graphDiv = document.getElementById('graphDiv')
 
-async function clicked() {
+async function fetch_history() {
+    responseField.textContent = "loading..."
     try {
         const response = await fetch('/api/stock_history', {
             method: 'POST',
@@ -16,10 +18,56 @@ async function clicked() {
              })
         })
         const data = await response.json()
-        responseField.textContent = data.result.quotes.slice(0, 3)
+        responseField.textContent = ""
+        display_graph(data.result.quotes)
     } catch (error) {
         console.error('request failed', error)
     }
 }
 
-button.addEventListener('click', clicked)
+function display_graph(history) {
+
+    var trace1 = {
+        x: history.map(item => item.date),
+        close: history.map(item => item.close),
+        decreasing: {line: {color: '#7F7F7F'}},
+        high: history.map(item => item.high),
+        increasing: {line: {color: '#17BECF'}},
+        line: {color: 'rgba(31,119,180,1)'},
+        low: history.map(item => item.low),
+        open: history.map(item => item.open),
+        type: 'candlestick',
+        xaxis: 'x',
+        yaxis: 'y'
+    };
+
+    var data = [trace1];
+
+    var layout = {
+    dragmode: 'zoom',
+    margin: {
+        r: 10,
+        t: 25,
+        b: 40,
+        l: 60
+    },
+    showlegend: false,
+    xaxis: {
+        autorange: true,
+        domain: [0, 1],
+        title: {
+        text: 'Date'
+        },
+        type: 'date'
+    },
+    yaxis: {
+        autorange: true,
+        domain: [0, 1],
+        type: 'linear'
+    }
+    };
+
+    Plotly.newPlot('graphDiv', data, layout);
+}
+
+button.addEventListener('click', fetch_history)
