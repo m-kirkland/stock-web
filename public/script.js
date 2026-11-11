@@ -3,10 +3,12 @@ const tickerField = document.getElementById('tickerField')
 const periodField = document.getElementById('periodField')
 const intervalField = document.getElementById('intervalField')
 const responseField = document.getElementById('response')
+const loadingAnim = document.getElementById('loadingAnim')
 const graphDiv = document.getElementById('graphDiv')
 
 async function fetch_history() {
-    responseField.textContent = "loading..."
+    loadingAnim.style.display = "block"
+    graphDiv.textContent = ""
     try {
         const response = await fetch('/api/stock_history', {
             method: 'POST',
@@ -18,7 +20,7 @@ async function fetch_history() {
              })
         })
         const data = await response.json()
-        responseField.textContent = ""
+        loadingAnim.style.display = "none"
         display_graph(data.result.quotes)
     } catch (error) {
         console.error('request failed', error)
@@ -71,5 +73,3 @@ function display_graph(history) {
 }
 
 button.addEventListener('click', fetch_history)
-
-// not working
