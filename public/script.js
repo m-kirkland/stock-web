@@ -71,3 +71,5 @@ function display_graph(history) {
 }
 
 button.addEventListener('click', fetch_history)
+
+// not working
