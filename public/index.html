@@ -9,14 +9,33 @@
 </head>
 <body>
     <h1 style="color: red">hi sigma</h1>
-    <input type="text" id="tickerField" value="AAPL">
-    <input type="date" id="periodField" value="2026-01-01">
-    <input type="text" id="intervalField" value="1d">
-    <br>
-    <button id="button">Search</button>
-    <div class="loading_anim" id="loadingAnim"></div>
-    <p id="response"></p>
-    <div id="graphDiv" style="width: 800px"></div>
+    <div id="bar">
+        <div id="search">
+            <input type="text" id="tickerField" value="AAPL">
+            <div id="searchDropdown"></div>
+        </div>
+        
+        <input type="date" id="periodField" value="2026-01-01">
+        <select id="intervalField">
+            <option value="">--</option>
+            <option value="1m">1 min</option>
+            <option value="2m">2 min</option>
+            <option value="5m">5 min</option>
+            <option value="15m">15 min</option>
+            <option value="30m">30 min</option>
+            <option value="60m">60 min</option>
+            <option value="1h">1 hour</option>
+            <option value="1d">1 day</option>
+            <option value="5d">5 days</option>
+            <option value="1wk">1 week</option>
+            <option value="1mo">1 month</option>
+            <option value="3mo">3 months</option>
+        </select>
+        <button id="button">Go</button>
+        <div class="loading_anim" id="loadingAnim"></div>
+        <p id="response"></p>
+        <div id="graphDiv" style="min-width: 800px"></div>
+    </div>
     <script src="script.js" defer></script>
 </body>
 </html>

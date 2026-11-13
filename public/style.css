@@ -26,3 +26,38 @@
         transform: rotate(360deg);
     }
 }
+
+button {
+
+}
+
+input[type=text], input[type=tel], input[type=number], input[type=email], input[type=date], select { /* all input types set to standard style */
+  padding: 12px 20px;
+  margin: 8px 0;
+  display: inline-block;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+input#tickerField {
+    width: 100%;
+    max-width: 192px;
+}
+
+#search {
+    max-width: 200px;
+    display:inline-table;
+    margin-right: 8px;
+}
+
+#searchDropdown {
+    position: fixed;
+    display: flex;
+}
+
+#searchDropdown button {
+    background-color: bisque;
+    height: 21.5px;
+    padding-left: 3px;
+}

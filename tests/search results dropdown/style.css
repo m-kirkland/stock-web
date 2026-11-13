@@ -1,0 +1,19 @@
+input#tickerField {
+    width: 100%;
+    max-width: 192px;
+}
+
+#search {
+    max-width: 200px;
+}
+
+.search_result {
+    background-color: bisque;
+    height: 21.5px;
+    padding-left: 3px;
+}
+
+.last_result {
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}

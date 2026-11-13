@@ -26,26 +26,38 @@ app.use(express.json())
 app.post('/api/stock_history', async (req, res) => {
     // anything here runs on the server only
     console.log('backend ran with:', req.body)
-    let ticker = req.body.ticker
-    let period = req.body.period
-    let interval = req.body.interval
+    const ticker = req.body.ticker
+    const period = req.body.period
+    const interval = req.body.interval
     const result = await getStockHistory(ticker, period, interval)
     res.json({ ok: true, result })
 })
 
+app.post('/api/search_for', async (req, res) => {
+    console.log('searching for:', req.body)
+    const query = req.body.query
+    const results = await searchFor(query)
+    res.json({ ok: true, results })
+})
+
+async function searchFor(query) {
+    const results = await yahooFinance.search(query, {
+        newsCount: 0, 
+        enableFuzzyQuery: true
+    })
+    console.log(results)
+    return results
+}
+
 async function getStockHistory(ticker, period, interval) { // period formatted YYYY-MM-DD
 
-  const history = await yahooFinance.chart(ticker, {
-    period1: period,
-    interval: interval,
-  });
-  console.log(history.quotes.slice(0, 3));
+    const history = await yahooFinance.chart(ticker, {
+        period1: period,
+        interval: interval,
+    });
+    console.log('history for', ticker, 'parsed');
 
-  return history
-
-//   // 3. Search for tickers
-//   const searchResults = await yahooFinance.search('Nvidia');
-//   console.log(searchResults.quotes[0]);
+    return history
 }
 
 

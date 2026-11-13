@@ -5,10 +5,22 @@ const intervalField = document.getElementById('intervalField')
 const responseField = document.getElementById('response')
 const loadingAnim = document.getElementById('loadingAnim')
 const graphDiv = document.getElementById('graphDiv')
+const searchDropdown = document.getElementById('searchDropdown')
 
-async function fetch_history() {
-    loadingAnim.style.display = "block"
+function debounce(func, delay) {
+  let timeoutId;
+  return function (...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      func.apply(this, args);
+    }, delay);
+  };
+}
+
+async function fetchHistory() {
+    responseField.textContent = ""
     graphDiv.textContent = ""
+    loadingAnim.style.display = "block"
     try {
         const response = await fetch('/api/stock_history', {
             method: 'POST',
@@ -20,14 +32,59 @@ async function fetch_history() {
              })
         })
         const data = await response.json()
-        loadingAnim.style.display = "none"
-        display_graph(data.result.quotes)
+        displayGraph(data.result.quotes)
     } catch (error) {
-        console.error('request failed', error)
+        console.error('ERROR server response: ', error)
+        searchResults = await searchFor(tickerField.value)
+        responseField.textContent = searchResults
+        renderSearchResults()
     }
 }
 
-function display_graph(history) {
+const debouncedSearch = debounce(async (query) => {
+  const searchResults = await searchFor(query);
+  renderSearchResults(searchResults);
+}, 500);
+
+async function updateSearch() {
+  debouncedSearch(tickerField.value);
+}
+
+async function searchFor(query) {
+    loadingAnim.style.display = "block"
+    try {
+        const response = await fetch('/api/search_for', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                query: query
+             })
+        })
+        const data = await response.json()
+        loadingAnim.style.display = "none"
+        return data.results.quotes.map(item => item.symbol)
+    } catch (error) {
+        loadingAnim.style.display = "none"
+        return "bad search request: ", error
+    }
+}
+
+function renderSearchResults(results) {
+    searchDropdown.replaceChildren()
+    for (const result of results) {
+        const newResult = document.createElement("button")
+        newResult.textContent = result
+        newResult.addEventListener('click', () => {
+            tickerField.value = result
+            searchDropdown.replaceChildren()
+        })
+        searchDropdown.append(newResult)
+    }
+}
+
+function displayGraph(history) {
+    graphDiv.textContent = ""
+    loadingAnim.style.display = "block"
 
     var trace1 = {
         x: history.map(item => item.date),
@@ -70,6 +127,8 @@ function display_graph(history) {
     };
 
     Plotly.newPlot('graphDiv', data, layout);
+    loadingAnim.style.display = "none"
 }
 
-button.addEventListener('click', fetch_history)
+button.addEventListener('click', fetchHistory)
+tickerField.addEventListener('input', updateSearch)
